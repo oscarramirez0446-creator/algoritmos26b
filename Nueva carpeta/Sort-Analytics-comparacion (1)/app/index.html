@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visualizador de Algoritmos de Ordenamiento</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <h1>Sorting Visualizer</h1>
+      <span class="badge">Algoritmos de ordenamiento</span>
+    </header>
+
+    <aside class="sidebar">
+      <section class="group">
+        <label class="group-title">Modo</label>
+        <div class="segmented" id="mode-group">
+          <button data-mode="single" class="active">Un algoritmo</button>
+          <button data-mode="compare">Comparar</button>
+        </div>
+      </section>
+
+      <section class="group">
+        <label class="group-title" id="algo-label">Algoritmo</label>
+        <select id="algo-select" class="select"></select>
+        <div class="desc-row single-only">
+          <p id="algo-desc" class="desc"></p>
+          <button id="btn-info" class="btn-info" title="Ver ficha técnica" aria-label="Ver ficha técnica">i</button>
+        </div>
+        <div id="algo-complexity" class="complexity single-only"></div>
+      </section>
+
+      <section class="group compare-only">
+        <label class="group-title">Algoritmo B</label>
+        <select id="algo-b-select" class="select"></select>
+      </section>
+
+      <section class="group">
+        <label class="group-title">
+          Tamaño de datos <span id="size-val" class="value">40</span>
+        </label>
+        <input type="range" id="size-range" min="5" max="200" value="40" class="range" />
+      </section>
+
+      <section class="group">
+        <label class="group-title">Caso</label>
+        <div class="segmented" id="case-group">
+          <button data-case="random" class="active">Aleatorio</button>
+          <button data-case="best">Mejor</button>
+          <button data-case="worst">Peor</button>
+        </div>
+      </section>
+
+      <section class="group">
+        <label class="group-title">Velocidad</label>
+        <div class="segmented" id="speed-group"></div>
+      </section>
+
+      <section class="group actions">
+        <button id="btn-play" class="btn primary">▶ Iniciar</button>
+        <div class="row">
+          <button id="btn-step" class="btn">Paso</button>
+          <button id="btn-reset" class="btn">Reiniciar</button>
+        </div>
+        <button id="btn-new" class="btn ghost">🎲 Nuevos datos</button>
+        <button id="btn-sound" class="btn ghost">🔊 Sonido</button>
+      </section>
+
+      <section class="group counters single-only">
+        <label class="group-title">Estadísticas</label>
+        <div class="stat-row">
+          <span class="stat-label">Iteraciones</span>
+          <span class="stat-value" id="stat-iterations">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Comparaciones</span>
+          <span class="stat-value" id="stat-comparisons">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Intercambios</span>
+          <span class="stat-value" id="stat-swaps">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Ordenados</span>
+          <span class="stat-value" id="stat-sorted">0 / 0</span>
+        </div>
+      </section>
+
+      <section class="group legend">
+        <span class="lg"><i class="dot base"></i>Normal</span>
+        <span class="lg"><i class="dot compare"></i>Comparando</span>
+        <span class="lg"><i class="dot swap"></i>Intercambio</span>
+        <span class="lg"><i class="dot pivot"></i>Pivote</span>
+        <span class="lg"><i class="dot sorted"></i>Ordenado</span>
+      </section>
+    </aside>
+
+    <main class="stage">
+      <div class="bars-wrap single-only">
+        <div id="bars" class="bars"></div>
+      </div>
+      <div id="code" class="code-panel single-only"></div>
+      <div id="complexity-chart" class="complexity-chart single-only"></div>
+
+      <div id="compare-view" class="compare-view compare-only">
+        <section class="cmp-panel">
+          <header class="cmp-panel-head">
+            <span class="cmp-tag a">A</span>
+            <h2 id="cmp-a-name"></h2>
+            <button id="cmp-a-info" class="btn-info" title="Ver ficha técnica" aria-label="Ver ficha técnica del algoritmo A">i</button>
+            <span id="cmp-a-status" class="cmp-status"></span>
+          </header>
+          <div class="bars-wrap"><div id="cmp-a-bars" class="bars"></div></div>
+          <div id="cmp-a-code" class="code-panel"></div>
+        </section>
+
+        <section class="cmp-panel">
+          <header class="cmp-panel-head">
+            <span class="cmp-tag b">B</span>
+            <h2 id="cmp-b-name"></h2>
+            <button id="cmp-b-info" class="btn-info" title="Ver ficha técnica" aria-label="Ver ficha técnica del algoritmo B">i</button>
+            <span id="cmp-b-status" class="cmp-status"></span>
+          </header>
+          <div class="bars-wrap"><div id="cmp-b-bars" class="bars"></div></div>
+          <div id="cmp-b-code" class="code-panel"></div>
+        </section>
+
+        <section id="cmp-summary" class="cmp-summary"></section>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="ficha-dialog" class="ficha-dialog">
+    <header class="ficha-header">
+      <div>
+        <h2 id="ficha-name"></h2>
+        <p id="ficha-tagline" class="ficha-tagline"></p>
+      </div>
+      <button id="ficha-close" class="ficha-close" aria-label="Cerrar">✕</button>
+    </header>
+    <div class="ficha-body">
+      <section class="ficha-section">
+        <h3>Idea central</h3>
+        <p id="ficha-idea"></p>
+      </section>
+      <section class="ficha-section">
+        <h3>Pasos del algoritmo</h3>
+        <ol id="ficha-pasos"></ol>
+      </section>
+      <section class="ficha-section">
+        <h3>Complejidad</h3>
+        <div id="ficha-complejidad" class="ficha-complejidad"></div>
+      </section>
+      <section class="ficha-section">
+        <h3>Justificación</h3>
+        <div id="ficha-justificacion" class="ficha-justificacion"></div>
+      </section>
+      <section class="ficha-section" id="ficha-notas-wrap">
+        <h3>Notas de implementación</h3>
+        <p id="ficha-notas"></p>
+      </section>
+    </div>
+  </dialog>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

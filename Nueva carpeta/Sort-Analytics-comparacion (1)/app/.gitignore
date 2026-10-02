@@ -1,0 +1,10 @@
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.vscode/
+.idea/
+node_modules/
+*.log
+*-backup*/
+*.zip
